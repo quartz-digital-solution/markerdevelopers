@@ -1,13 +1,14 @@
 'use strict';
+const siteBase=new URL('../',document.currentScript.src);
 const menu=document.getElementById('menu'),nav=document.getElementById('navigation');
 if(menu&&nav){menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})}
 const yr=document.getElementById('year');if(yr)yr.textContent=new Date().getFullYear();
 let installPrompt;const install=document.getElementById('install');
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(install&&!standalone){install.classList.add('available');install.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')install.classList.remove('available')}else{alert('To install MARKER: open the browser menu and choose Install app or Add to Home Screen. On iPhone, tap Share, then Add to Home Screen.')}})}
+if(install&&!standalone&&location.protocol!=='file:'){install.classList.add('available');install.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')install.classList.remove('available')}else{alert('To install MARKER: open the browser menu and choose Install app or Add to Home Screen. On iPhone, tap Share, then Add to Home Screen.')}})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(install&&!standalone)install.classList.add('available')});
 window.addEventListener('appinstalled',()=>install?.classList.remove('available'));
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(console.warn))}
+if('serviceWorker' in navigator && location.protocol !== 'file:'){window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',siteBase)).catch(console.warn))}
 const params=new URLSearchParams(location.search);
 const filters=Array.from(document.querySelectorAll('.filter')), photos=Array.from(document.querySelectorAll('.photo'));
 function applyFilter(filter){if(!filters.some(b=>b.dataset.filter===filter))filter='All';filters.forEach(b=>{const match=b.dataset.filter===filter;b.classList.toggle('selected',match);b.setAttribute('aria-pressed',String(match))});photos.forEach(p=>p.hidden=filter!=='All'&&p.dataset.category!==filter)}
