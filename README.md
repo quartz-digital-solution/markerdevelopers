@@ -4,13 +4,13 @@
 The entry file is `index.html`. All page directories and the `assets` folder must remain in the root, keeping relative paths intact. The public site is responsive and installable as a PWA over HTTPS. The admin URL is `/admin/`.
 
 ### Local review
-On Windows, double-click **START-PREVIEW.bat** (requires Python), or run `python -m http.server 8080 --bind 127.0.0.1` from this folder, then open `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/admin/`. Local review automatically displays sample visitor analytics; submitted enquiries and status changes are stored only on that browser. For the best local preview, use this HTTP server rather than double-clicking HTML files.
+On Windows, double-click **START-PREVIEW.bat** (requires Python), or run `python -m http.server 8080 --bind 127.0.0.1` from this folder, then open `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/admin/`. Local review automatically displays sample visitor analytics; submitted enquiries and status changes are stored only on that browser. For the best local preview, use this HTTP server rather than double-clicking HTML files. Sign in to the local admin preview with the temporary password **galaxy**. Preview authentication is browser-only and is not intended to protect a live website.
 
 ### Live enquiries and analytics (Cloudflare Pages + D1)
 1. Create a Cloudflare D1 database for MARKER and execute **schema.sql** in its D1 console (or with Wrangler).
 2. Deploy the project as a Cloudflare Pages Git-integrated project or via Wrangler (dashboard drag-and-drop alone does not deploy Pages Functions). Keep the **functions/** folder at the project root. Use no build command and publish the root directory; use the root project folder containing **index.html**.
 3. In Pages **Settings → Bindings**, create a D1 binding named **DB** pointing to this database. Set this binding in the intended Production and/or Preview environment.
-4. Under environment variables/secrets, configure **ADMIN_PASSWORD** (choose a strong unique password) and **SESSION_SECRET** (random string of at least 32 characters; keep it private). Redeploy after configuring.
+4. Under environment variables/secrets, configure **ADMIN_PASSWORD** (for temporary testing you can use `galaxy`; use a strong unique password before going live) and **SESSION_SECRET** (random string of at least 32 characters; keep it private). Redeploy after configuring.
 5. Open the live /enquiry/ page and submit a test enquiry; sign in at /admin/ with your configured password and confirm it appears. Test from a second device to verify cross-device storage.
 
 The live dashboard starts with real zero counts and builds from actual traffic. The sample values only display during local review when no API is present. Visitor totals count distinct first-party browser IDs (not identifiable people); today is measured in Indian Standard Time. Repeated visits count as page views. Browser privacy controls and bot traffic may affect counts. No phone or name is associated with visitor IDs. Production forms report an error rather than a false success if the backend is unavailable.
