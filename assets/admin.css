@@ -23,13 +23,6 @@
 @media(max-width:780px){.admin-head{align-items:center;gap:16px}.admin-title-row{gap:7px}.admin-back{height:32px;width:28px;flex-basis:28px}.admin-title-row h1{font-size:29px}}
 @media(max-width:600px){.admin-head{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:21px}.header-actions{justify-content:flex-start}.admin-title-row h1{font-size:clamp(24px,7vw,29px);white-space:normal;overflow-wrap:normal}}
 
-/* Keep the admin page heading in the same Marker yellow theme. */
-.admin-head{background:var(--accent);color:var(--ink);border:1px solid #e8b100;border-radius:6px;padding:22px 25px}
-.admin-head .overline{color:#54481f}
-.admin-head p{color:#50451f}
-.admin-head .admin-back:hover{background:rgba(23,23,20,.1)}
+/* Neutral dashboard heading; keep the header actions balanced. */
 .admin-head .header-actions .primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.admin-head .header-actions .outline{background:transparent;border-color:rgba(23,23,20,.4);color:var(--ink)}
-.admin-head .header-actions .outline:hover{background:rgba(23,23,20,.07)}
-@media(max-width:780px){.admin-head{padding:17px 18px}}
-@media(max-width:600px){.admin-head{padding:15px 16px;gap:12px}}
+.admin-head .header-actions .outline:hover{background:#eceee8}
