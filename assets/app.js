@@ -2,6 +2,26 @@
 const siteBase=new URL('../',document.currentScript.src),params=new URLSearchParams(location.search);
 const menu=document.getElementById('menu'),nav=document.getElementById('navigation');
 if(menu&&nav){const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu')};menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});nav.addEventListener('click',e=>{if(e.target.closest('a'))close()})}
+// Slide the public header away while scrolling down, and restore it on the way up.
+const scrollHeader=document.querySelector('.header');
+if(scrollHeader){
+  const scrollPosition=()=>Math.max(0,Math.min(window.scrollY,Math.max(0,document.documentElement.scrollHeight-window.innerHeight)));
+  let lastY=scrollPosition(),scheduled=false;
+  const showHeader=()=>scrollHeader.classList.remove('scroll-hidden');
+  const updateHeader=()=>{
+    scheduled=false;
+    const y=scrollPosition(),delta=y-lastY;
+    if(y<=12||nav?.classList.contains('open')||scrollHeader.querySelector(':focus-visible')){
+      showHeader();lastY=y;return;
+    }
+    if(Math.abs(delta)<5)return;
+    scrollHeader.classList.toggle('scroll-hidden',delta>0&&y>scrollHeader.offsetHeight);
+    lastY=y;
+  };
+  window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;window.requestAnimationFrame(updateHeader)}},{passive:true});
+  scrollHeader.addEventListener('focusin',showHeader);
+  window.addEventListener('pageshow',()=>{lastY=scrollPosition();showHeader()});
+}
 const yr=document.getElementById('year');if(yr)yr.textContent=new Date().getFullYear();
 let installPrompt;const install=document.getElementById('install'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(install&&!standalone&&location.protocol!=='file:'){install.classList.add('available');install.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')install.classList.remove('available')}else alert('Open the browser menu and choose Install app or Add to Home Screen. On iPhone, tap Share, then Add to Home Screen.')})}
