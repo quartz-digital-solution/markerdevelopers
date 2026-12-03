@@ -13,14 +13,32 @@ function projectData(x){if(!Array.isArray(x.projects))x.projects=JSON.parse(JSON
 function visitor(){try{let v=localStorage.getItem(scope+'marker-visitor');if(!v){v=id();localStorage.setItem(scope+'marker-visitor',v)}return v}catch{return id()}}
 async function request(path,method='GET',body){const r=await fetch(new URL('api/'+path,base),{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.headers.get('content-type')?.includes('application/json'))throw Object.assign(new Error('Website service is not connected.'),{offline:true});const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Request failed'),{status:r.status});return j}
 // Demo-only password gate. Live requests continue to use server-side authentication.
-const previewSessionKey=scope+'marker-preview-admin-session-v1';
-let previewSession=false;
-function previewAuthenticated(){try{return sessionStorage.getItem(previewSessionKey)==='yes'}catch{return previewSession}}
-function setPreviewAuth(auth){previewSession=auth;try{if(auth)sessionStorage.setItem(previewSessionKey,'yes');else sessionStorage.removeItem(previewSessionKey)}catch{}}
+// One preview session per browser and project, including separate admin pages and tabs.
+// Never consulted for production API authentication.
+const previewSessionKey=scope+'marker-preview-admin-session-v2', previewSessionDuration=12*60*60*1000;
+let previewSessionExpiry=0;
+function previewAuthenticated(){
+  try {
+    const saved=localStorage.getItem(previewSessionKey);
+    if(saved!==null)return Number(saved)>Date.now();
+  } catch {}
+  try {const saved=sessionStorage.getItem(previewSessionKey);if(saved!==null)return Number(saved)>Date.now()}catch{}
+  return previewSessionExpiry>Date.now();
+}
+function setPreviewAuth(auth){
+  previewSessionExpiry=auth?Date.now()+previewSessionDuration:0;
+  try {
+    // A zero value also invalidates any fallback session from older tabs.
+    localStorage.setItem(previewSessionKey,String(previewSessionExpiry));
+    try{sessionStorage.removeItem(previewSessionKey)}catch{}
+    return;
+  }catch{}
+  try{sessionStorage.setItem(previewSessionKey,String(previewSessionExpiry))}catch{}
+}
 function authError(message){return Object.assign(new Error(message),{status:401})}
 async function fallback(path,method,body){
 if(path==='session'&&method==='GET')return {authenticated:previewAuthenticated()};
-if(path==='login'&&method==='POST'){if(body?.password!=='galaxy')throw authError('Incorrect password.');setPreviewAuth(true);return {ok:true,authenticated:true}}
+if(path==='login'&&method==='POST'){if(typeof body?.password!=='string'||body.password.trim()!=='galaxy')throw authError('Incorrect password.');setPreviewAuth(true);return {ok:true,authenticated:true}}
 if(path==='logout'&&method==='POST'){setPreviewAuth(false);return {ok:true,authenticated:false}}
 if((path==='dashboard'||path.startsWith('admin/')||path.startsWith('enquiry/'))&&!previewAuthenticated())throw authError('Please sign in.');
 if(path==='projects'&&method==='GET')return {projects:projectData(read()).filter(p=>p.published)};
@@ -32,5 +50,5 @@ if(path==='dashboard'){const x=read(),today=day(),past=Array.from({length:7},(_,
 if(path.startsWith('enquiry/')&&method==='PATCH'){const x=read(),rec=x.enquiries.find(e=>e.id===path.split('/')[1]);if(!rec)throw new Error('Enquiry not found');rec.status=body.status;write(x);return {ok:true}}
 throw new Error('Request unavailable')}
 async function call(path,method='GET',body){if(location.protocol==='file:'||hostedPreview)return fallback(path,method,body);try{return await request(path,method,body)}catch(e){if(preview&&(e.offline||e instanceof TypeError))return fallback(path,method,body);throw e}}
-window.Marker={call,preview,hostedPreview,base,visitor,day};
+window.Marker={call,preview,hostedPreview,base,visitor,day,previewSessionKey};
 })();

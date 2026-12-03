@@ -2,7 +2,8 @@
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-IN'),states=['New','Contacted','In progress','Closed'],palette=['#ffc400','#708d75','#233f32','#a4b5a2','#c4bfac','#b59641','#a2a49f','#60838a'],stateColors=['#ffc400','#708d75','#869cbe','#263d30'];
 let data={enquiries:[]};const adminPage=document.getElementById('workspace').dataset.adminPage;
 const el=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node};
-function displaySession(auth){$('workspace').hidden=!auth;$('login').hidden=auth;if(auth){$('now-date').textContent=new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:'Asia/Kolkata'}).format(new Date());refresh()}}
+let adminAuthenticated=null;
+function displaySession(auth){adminAuthenticated=!!auth;$('workspace').hidden=!auth;$('login').hidden=auth;if(auth){$('login-error').textContent='';$('now-date').textContent=new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeZone:'Asia/Kolkata'}).format(new Date());refresh()}}
 function legendRow(label,value,color){const row=el('div',undefined,'legend-row'),dot=el('i');dot.style.background=color;row.append(dot,el('span',label),el('b',value));return row}
 function render(){const d=data;if($('total')){$('total').textContent=fmt(d.total);$('today').textContent=fmt(d.today);$('views').textContent=fmt(d.views);$('today-views').textContent=fmt(d.todayViews)+' page views today';const comparison=$('comparison'),delta=d.previous?((d.today-d.previous)/d.previous*100):null;comparison.textContent=delta===null?(d.today?'No visitors yesterday':'No change since yesterday'):(delta>=0?'↑ ':'↓ ')+Math.abs(delta).toFixed(1)+'% vs yesterday';comparison.className=delta>0?'up':delta<0?'down':'';}
 const count=d.enquiries.length,newCount=d.enquiries.filter(e=>e.status==='New').length;if($('enquiry-total')){$('enquiry-total').textContent=fmt(count);$('enquiry-new').textContent=fmt(newCount)+' new enquiries'}$('nav-count').textContent=fmt(newCount);if($('bar-chart')){
@@ -19,4 +20,16 @@ if($('export'))$('export').onclick=()=>{const csv=v=>'"'+String(v??'').replace(/
 $('login-form').onsubmit=async e=>{e.preventDefault();const p=new FormData(e.target).get('password'),button=e.target.querySelector('button');button.disabled=true;$('login-error').textContent='';try{await Marker.call('login','POST',{password:p});e.target.reset();displaySession(true)}catch(err){$('login-error').textContent=err.message}finally{button.disabled=false}};
 $('logout').onclick=async()=>{try{await Marker.call('logout','POST',{});displaySession(false)}catch(err){$('dashboard-error').textContent=err.message}};
 
-document.addEventListener('DOMContentLoaded',async()=>{try{const result=await Marker.call('session');displaySession(result.authenticated)}catch(e){displaySession(false);$('login-error').textContent=e.message}});
+async function syncAdminSession(){
+  try{
+    const result=await Marker.call('session'), authenticated=!!result.authenticated;
+    if(adminAuthenticated!==authenticated)displaySession(authenticated);
+  }catch(e){displaySession(false);$('login-error').textContent=e.message}
+}
+document.addEventListener('DOMContentLoaded',syncAdminSession);
+// Update an already-open page if another tab signs in or out, or the session expires.
+if(Marker.preview){
+  window.addEventListener('storage',e=>{if(e.key===Marker.previewSessionKey||e.key===null)syncAdminSession()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)syncAdminSession()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAdminSession()});
+}
