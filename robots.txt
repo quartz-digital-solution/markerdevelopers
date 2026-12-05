@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /developer/
 Disallow: /api/
 Sitemap: https://marker-builders-developers.sabithsalahkp.chatgpt.site/sitemap.xml

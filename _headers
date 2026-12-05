@@ -12,3 +12,10 @@
   X-Robots-Tag: noindex, nofollow
 /START-PREVIEW.bat
   X-Robots-Tag: noindex, nofollow
+
+/developer/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+/gallery-migration.sql
+  X-Robots-Tag: noindex, nofollow

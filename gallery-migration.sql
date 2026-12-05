@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS gallery(id TEXT PRIMARY KEY,title TEXT NOT NULL,category TEXT NOT NULL,position INTEGER NOT NULL,asset TEXT NOT NULL DEFAULT '',image TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS marker_migrations(id TEXT PRIMARY KEY);
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-1','Contemporary residence','Residential','1','assets/residence-1.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-2','Modern villa elevation','Residential','2','assets/residence-2.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-3','Modern residence — front elevation','Residential','3','assets/residence-3.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-4','Gabled residence','Residential','4','assets/residence-4.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-5','Tropical contemporary villa','Residential','5','assets/residence-5.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-6','Contemporary gabled home','Residential','6','assets/residence-6.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-7','Marker Mist','Residential','7','assets/residence-7.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO gallery(id,title,category,position,asset) SELECT 'residence-8','Modern two-storey residence','Residential','8','assets/residence-8.webp' WHERE NOT EXISTS (SELECT 1 FROM marker_migrations WHERE id='gallery-v1');
+INSERT OR IGNORE INTO marker_migrations(id) VALUES ('gallery-v1');

@@ -18,11 +18,10 @@ if(p.points?.length){const [s,w]=section('soft');w.append(node('div','Project hi
 const recent=[...(p.history||[])].reverse().find(h=>h.note);if(recent){const [s,w]=section('soft');const update=node('div',undefined,'project-latest-update');update.append(node('div','Project update','eyebrow'),node('h2','Latest update.'));const date=new Date(recent.date);if(!Number.isNaN(+date))update.append(node('time',date.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})));update.append(node('p',recent.note));w.append(update);main.append(s)}
 }
 function unavailable(main,msg){const [s,w]=section('');w.append(node('h2',msg),link('See all projects',new URL('projects/index.html',base).href,'btn'));main.replaceChildren(s)}
-const lists=[...document.querySelectorAll('[data-project-list]')],detail=document.querySelector('[data-project-detail]'),form=document.getElementById('enquiry');
-if(lists.length||detail||form){
+const lists=[...document.querySelectorAll('[data-project-list]')],detail=document.querySelector('[data-project-detail]');
+if(lists.length||detail){
 Marker.call('projects').then(({projects})=>{if(!Array.isArray(projects))return;for(const list of lists){const records=list.dataset.projectList==='home'?projects.slice(0,6):projects;list.replaceChildren(...records.map(card));if(!records.length)list.append(node('p','New developments will be published here.'))}
 if(detail){const id=detail.dataset.projectDetail==='dynamic'?new URLSearchParams(location.search).get('id'):detail.dataset.projectDetail;const p=projects.find(p=>p.id===id);if(p)projectDetail(detail,p);else unavailable(detail,'This project is not currently available.')}
-if(form){const selected=new URLSearchParams(location.search).get('project'),interest=form.elements.interest;projects.forEach(p=>{if(![...interest.options].some(o=>o.value===p.name))interest.add(new Option(p.name,p.name))});const p=projects.find(p=>p.id===selected);if(p)interest.value=p.name}
 }).catch(()=>{if(detail?.dataset.projectDetail==='dynamic')unavailable(detail,'Project details are temporarily unavailable.')});
 }
 document.querySelectorAll('[data-back]').forEach(a=>a.addEventListener('click',e=>{try{const ref=new URL(document.referrer);if(ref.href!==location.href&&ref.origin===location.origin&&ref.pathname.startsWith(base.pathname)&&history.length>1){e.preventDefault();history.back()}}catch{}}));
