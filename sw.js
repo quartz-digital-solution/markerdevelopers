@@ -1,9 +1,9 @@
 const BASE=new URL('./',self.location.href);
 const PREFIX='marker-'+BASE.pathname+'-';
-const CACHE=PREFIX+'v23';
+const CACHE=PREFIX+'v27';
 // Keep installation lightweight. Gallery thumbnails and full-size images
 // are cached on demand, never downloaded as a mandatory offline bundle.
-const CORE=['index.html','site.webmanifest','assets/style.css?v=23','assets/app.js?v=23','assets/data.js?v=23','assets/logo.png','assets/logo-white.png','assets/icon-192.png','assets/icon-512.png'].map(p=>new URL(p,BASE).href);
+const CORE=['index.html','site.webmanifest','assets/style.css?v=26','assets/app.js?v=23','assets/data.js?v=23','assets/logo.png','assets/logo-white.png','assets/icon-192.png','assets/icon-512.png'].map(p=>new URL(p,BASE).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith(PREFIX)||k==='marker-v1'&&BASE.pathname==='/')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

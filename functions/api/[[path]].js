@@ -36,7 +36,7 @@ async function limited(db,key,limit,seconds){
  return Number(row.hits)>limit
 }
 const clientKey=(r,env)=>hash((r.headers.get('CF-Connecting-IP')||'unknown')+'\0'+env.SESSION_SECRET);
-function label(p){const names={home:'Home',projects:'Projects',gallery:'Gallery','dream-nest':'Dream Nest',about:'About',services:'Services',enquiry:'Enquiry',contact:'Contact',policy:'Advance policy',privacy:'Privacy','projects/midtown':'Midtown','projects/machingal':'Machingal','projects/tirur':'Tirur','projects/magic':'Magic Villas & Flats','projects/view':'Project details (previous page)'};return names[p]||p}
+function label(p){const names={home:'Home',projects:'Projects',gallery:'Gallery','dream-nest':'Dream Nest',about:'About',services:'Services',enquiry:'Enquiry',contact:'Contact',policy:'Advance policy',privacy:'Privacy','projects/midtown':'Midtown','projects/iravimangalam':'Iravimangalam','projects/ptm':'PTM Villa Project','projects/pathaikkara':'Valluvanad Villa Project','projects/ponniakurishi':'Ponniakurishi Villa Project','projects/perinthalmanna-58':'Perinthalmanna · 58 homes','projects/perinthalmanna-residences':'Marker Perinthalmanna Residences','projects/health-city':'Marker Health City','projects/perinthalmanna-80':'Perinthalmanna · 80 homes','projects/machingal':'Machingal','projects/tirur':'Tirur','projects/magic':'Magic Villas & Flats','projects/view':'Project details (previous page)'};return names[p]||p}
 export async function onRequest({request:r,env,params}){
  const path=Array.isArray(params.path)?params.path.join('/'):String(params.path||''),method=r.method,db=env.DB,secure=new URL(r.url).protocol==='https:';
  if(!db)return fail('Website service is not configured. Please contact MARKER directly.',503);
@@ -63,7 +63,7 @@ export async function onRequest({request:r,env,params}){
   if(path==='visit'&&method==='POST'){
    if(typeof env.SESSION_SECRET!=='string'||env.SESSION_SECRET.length<32)return fail('Analytics not configured.',503);
    const d=await body(r),visitor=clean(d.visitor,100),page=clean(d.page,100);
-   if((visitor&&!/^[a-zA-Z0-9-]{8,100}$/.test(visitor))||!(/^(home|about|services|projects(?:\/(?:midtown|machingal|tirur|magic))?|dream-nest|policy|gallery|contact|enquiry|privacy)$/.test(page)))return fail('Invalid visit');
+   if((visitor&&!/^[a-zA-Z0-9-]{8,100}$/.test(visitor))||!(/^(home|about|services|projects(?:\/(?:midtown|iravimangalam|ptm|pathaikkara|ponniakurishi|perinthalmanna-58|perinthalmanna-residences|health-city|perinthalmanna-80|machingal|tirur|magic))?|dream-nest|policy|gallery|contact|enquiry|privacy)$/.test(page)))return fail('Invalid visit');
    if(await limited(db,'visit:'+await clientKey(r,env),240,60))return fail('Too many visits.',429);
    const day=today(),statements=[];
    // Page views are counted even when visitor-ID storage is disabled.
